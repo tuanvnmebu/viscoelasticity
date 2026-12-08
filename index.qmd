@@ -8,7 +8,7 @@ These notes follow D. Roylance's MIT notes *Engineering Viscoelasticity*, and fo
 
 {{< sim file="overview-map" height="430" caption="Map of the notes. Click a box to open its chapter." >}}
 
-**Part A. Foundations.** Stress, strain and stiffness; the difference between elastic, viscous and viscoelastic behaviour; and the molecular reasons polymers behave this way, including the glass transition.
+**Part A. Foundations.** Stress, strain and stiffness; the difference between elastic, viscous and viscoelastic behaviour; and, briefly, the molecular origin of this behaviour and the glass transition.
 
 **Part B. Linear viscoelasticity in time.** The two basic tests, creep and stress relaxation; what linearity means; spring–dashpot models up to the Prony series used in finite-element software; Boltzmann superposition for arbitrary load histories; and time–temperature superposition.
 

@@ -32,7 +32,6 @@ book:
       chapters:
         - 00-stress-strain.qmd
         - 01-elastic-viscous.qmd
-        - 02-molecular.qmd
     - part: "B. Linear viscoelasticity in time"
       chapters:
         - 03-creep-relaxation.qmd

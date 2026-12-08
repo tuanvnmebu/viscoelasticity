@@ -8,7 +8,7 @@ The owner reads Vietnamese and prefers explanations in Vietnamese, with technica
 
 - `_quarto.yml`: book settings, chapter order (grouped in parts A, B, C), PDF fonts and sizes.
 - `index.qmd`: the Overview (chapter 0) with the clickable map of the notes.
-- `00-*.qmd` … `10-*.qmd`: chapters 1–11.
+- `00-*.qmd` … `10-*.qmd`: chapters 1–10 (there is no `02-*.qmd`: that chapter was merged into `01-elastic-viscous.qmd`).
 - `authoring-guide.qmd`: appendix with syntax for authors.
 - `styles.css`: website fonts and sizes. `mathjax-font.html`: website math font (default LaTeX-style; STIX Two optional).
 - `figures/`: static figures. `figures/models-source.html` is the source of `figures/models.png`.

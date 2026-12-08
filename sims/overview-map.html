@@ -20,21 +20,20 @@ const I = s => `<tspan font-style="italic">${s}</tspan>`;
 const COLS = [
   { title: 'A. Foundations', stroke: '#2b4c7e', head: '#dfe7f1', fill: '#f1f5fa', items: [
     [1, ['Stress, strain, modulus,', 'compliance'], '00-stress-strain.html'],
-    [2, ['Elastic, viscous and', 'viscoelastic'], '01-elastic-viscous.html'],
-    [3, ['Molecular origin, glass', 'transition ' + I('T') + '<tspan baseline-shift="sub" font-size="13">g</tspan>'], '02-molecular.html'] ] },
+    [2, ['Elastic, viscous and', 'viscoelastic'], '01-elastic-viscous.html'] ] },
   { title: 'B. Linear: time', stroke: '#b5531f', head: '#f6e6dc', fill: '#fbf4ef', items: [
-    [4, ['Creep and relaxation:', I('C') + '(' + I('t') + '), ' + I('E') + '(' + I('t') + ')'], '03-creep-relaxation.html'],
-    [5, ['Linearity'], '04-linearity.html'],
-    [6, ['Spring, dashpot,', 'relaxation time ' + I('τ') + ' = ' + I('η') + '/' + I('k')], '05-spring-dashpot.html'],
-    [7, ['Standard linear solid,', 'Prony series'], '06-models.html'],
-    [8, ['Boltzmann superposition'], '07-superposition.html'],
-    [9, ['Time–temperature', 'superposition, ' + I('a') + '<tspan baseline-shift="sub" font-size="13">' + I('T') + '</tspan>'], '08-time-temperature.html'] ] },
+    [3, ['Creep and relaxation:', I('C') + '(' + I('t') + '), ' + I('E') + '(' + I('t') + ')'], '03-creep-relaxation.html'],
+    [4, ['Linearity'], '04-linearity.html'],
+    [5, ['Spring, dashpot,', 'relaxation time ' + I('τ') + ' = ' + I('η') + '/' + I('k')], '05-spring-dashpot.html'],
+    [6, ['Standard linear solid,', 'Prony series'], '06-models.html'],
+    [7, ['Boltzmann superposition'], '07-superposition.html'],
+    [8, ['Time–temperature', 'superposition, ' + I('a') + '<tspan baseline-shift="sub" font-size="13">' + I('T') + '</tspan>'], '08-time-temperature.html'] ] },
   { title: 'C. Frequency and design', stroke: '#2f6b4f', head: '#e0ede6', fill: '#f2f7f4', items: [
-    [10, [I('E') + '* = ' + I('E') + '′ + i' + I('E') + '″, tan ' + I('δ')], '09-dynamic.html'],
-    [10, ['Energy per cycle'], '09-dynamic.html'],
-    [11, ['Laplace transform'], '10-design.html'],
-    [11, ['3D: shear ' + I('G') + ', bulk ' + I('K')], '10-design.html'],
-    [11, ['Correspondence principle'], '10-design.html'] ] } ];
+    [9, [I('E') + '* = ' + I('E') + '′ + i' + I('E') + '″, tan ' + I('δ')], '09-dynamic.html'],
+    [9, ['Energy per cycle'], '09-dynamic.html'],
+    [10, ['Laplace transform'], '10-design.html'],
+    [10, ['3D: shear ' + I('G') + ', bulk ' + I('K')], '10-design.html'],
+    [10, ['Correspondence principle'], '10-design.html'] ] } ];
 
 const X0 = [40, 365, 690], CW = 270, HY = 128, HH = 40, Y0 = 194, LH = 21, GAP = 14;
 let s = '';

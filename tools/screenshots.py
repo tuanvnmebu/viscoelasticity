@@ -55,6 +55,10 @@ def main():
             page.wait_for_timeout(300)
             page.locator("#g").screenshot(path=str(ROOT / "figures" / "models.png"))
             print("figures/models.png ok")
+            page = browser.new_page(viewport={"width": 680, "height": 305}, device_scale_factor=2)
+            page.goto((ROOT / "figures" / "three-regimes.svg").as_uri())
+            page.screenshot(path=str(ROOT / "figures" / "three-regimes.png"))
+            print("figures/three-regimes.png ok")
         browser.close()
 
 

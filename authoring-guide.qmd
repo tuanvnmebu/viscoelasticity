@@ -46,7 +46,7 @@ A quick reference for writing new chapters. Each chapter is one `.qmd` file writ
 
 Inline math: `$\sigma = E\varepsilon$` gives $\sigma = E\varepsilon$.
 
-Display math with a number and a label you can cite (chapters, figures and equations are cited the same way, for example `@sec-molecular`):
+Display math with a number and a label you can cite (chapters, figures and equations are cited the same way, for example `@sec-elastic-viscous`):
 
 ```markdown
 $$

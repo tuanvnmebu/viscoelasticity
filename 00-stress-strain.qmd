@@ -1,8 +1,8 @@
 # Stress, strain, modulus, compliance {#sec-basics}
 
-These four ideas are the foundation for every later chapter. Picture pulling a bar of material, as in the simulation below.
+These four ideas are the foundation for every later chapter. Picture pulling a small strip of material, here a sample of blood clot held between the two grips of a testing machine, as in the simulation below.
 
-{{< sim file="stress-strain" height="490" caption="Pull a bar with a force F. Change the force, the area and the material, and watch the point move along a line of slope E." >}}
+{{< sim file="stress-strain" height="490" caption="Stretch a strip of blood clot with a force F. Change the force, the area and the clot, and watch the point move along a line of slope E." >}}
 
 ## Stress: force per unit area
 
@@ -55,7 +55,7 @@ $$
 C = \frac{1}{E}, \qquad \varepsilon = C\,\sigma
 $$ {#eq-compliance}
 
-The modulus answers "how much stress do I need for this strain?". The compliance answers the reverse: "how much strain will this stress produce?". Both carry the same information from opposite directions. In Chapter 4 it returns as the **creep compliance**.
+The modulus answers "how much stress do I need for this strain?". The compliance answers the reverse: "how much strain will this stress produce?". Both carry the same information from opposite directions. In @sec-creep-relaxation it returns as the **creep compliance**.
 
 ## Looking ahead
 

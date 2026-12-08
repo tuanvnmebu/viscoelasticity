@@ -1,6 +1,6 @@
 # Time–temperature superposition {#sec-tts}
 
-Temperature has a dramatic effect on the rate of viscoelastic response (@eq-arrhenius). For many polymers this effect is remarkably simple: temperature changes only the speed of the material's clock.
+Temperature has a dramatic effect on the rate of viscoelastic response (@sec-origin). For many polymers this effect is remarkably simple: temperature changes only the speed of the material's clock.
 
 ## Thermorheologically simple materials
 

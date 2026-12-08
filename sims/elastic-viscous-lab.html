@@ -41,11 +41,12 @@ const R_SLOW = 0.25, R_FAST = 1, HOLD = 2.4;
 
 const ROWS = [
   { k: 'sp', n: 'Spring (elastic)',        d: 'σ = E·ε' },
-  { k: 'dp', n: 'Dashpot (viscous)',       d: 'σ = η·ε̇' },
-  { k: 'po', n: 'Polymer (viscoelastic)',  d: 'spring in series with (spring ∥ dashpot)' }
+  { k: 'dp', n: 'Dashpot (viscous)',       d: 'σ = η·ε̇, like plasma or honey' },
+  { k: 'po', n: 'Blood clot (viscoelastic)', d: 'fibrin network (springs) filled with plasma (dashpot)',
+    ic: '<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M3 12C2 5 9 2 16 3s15 1 15 8-6 10-14 10S4 19 3 12Z" fill="url(#clotg)"/><path d="M6 8l9 6 8-8 6 9M9 16l8-5 7 6" stroke="#f6dcc8" stroke-width=".8" fill="none" opacity=".7"/><ellipse cx="12" cy="10" rx="2.6" ry="1.8" fill="url(#rbc)"/><ellipse cx="22" cy="14" rx="2.6" ry="1.8" fill="url(#rbc)"/></svg>' }
 ];
 const INK = '#111', TXT = '#2b2b2b', AX = '#8b8f99';
-document.getElementById('rows').innerHTML = ROWS.map(r => `<div class="rw"><div><h3>${r.n}</h3><p>${r.d}</p>
+document.getElementById('rows').innerHTML = ROWS.map(r => `<div class="rw"><div><h3>${r.ic || ''}${r.n}</h3><p>${r.d}</p>
   <svg id="e_${r.k}" viewBox="0 0 330 80" width="100%" role="img" aria-label="${r.n}"></svg></div>
   <svg id="g_${r.k}" viewBox="0 0 240 160" width="100%" role="img" aria-label="Graph for ${r.n}"></svg></div>`).join('');
 
@@ -58,6 +59,9 @@ document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style=
   <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3f6"/><stop offset=".5" stop-color="#a9b1bb"/><stop offset="1" stop-color="#5c6470"/></linearGradient>
   <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b737e"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#7c8591"/></linearGradient>
   <linearGradient id="iron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#262a31"/><stop offset=".4" stop-color="#5f6670"/><stop offset="1" stop-color="#1b1f25"/></linearGradient>
+  <linearGradient id="clotg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a51d27"/><stop offset=".55" stop-color="#6d0d15"/><stop offset="1" stop-color="#4a070d"/></linearGradient>
+  <radialGradient id="rbc"><stop offset="0" stop-color="#e57373"/><stop offset=".55" stop-color="#c62828"/><stop offset="1" stop-color="#8e1414"/></radialGradient>
+  <linearGradient id="vwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a3a3"/><stop offset="1" stop-color="#c76b6b"/></linearGradient>
   <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b3ada2"/><stop offset="1" stop-color="#ddd8ce"/></linearGradient>
   <filter id="sh" x="-10%" y="-40%" width="120%" height="190%"><feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter>
 </defs></svg>`);
@@ -114,6 +118,25 @@ function hanger(k, hx, on) {
   const W = (x, y) => `<g filter="url(#sh)"><circle cx="${x}" cy="${y + 2}" r="3.4" fill="none" stroke="#2a2e35" stroke-width="2"/><path d="M${x - 8} ${y + 5}H${x + 8}L${x + 12} ${y + 31}H${x - 12}Z" fill="url(#iron)" stroke="#15181c" stroke-width=".8"/><text x="${x}" y="${y + 24}" text-anchor="middle" font-size="10" font-weight="700" fill="#e5e7eb">W</text></g>`;
   return h + (on ? W(wx, hy + 6) : W(262, FLOOR - 31));
 }
+/* Experiment 1, clot row: the same clot inside a blood vessel. While the load is on, blood flows and pushes the clot,
+   which leans downstream (creep); when the flow stops it slowly stands back up (recovery). Its lean follows the model strain. */
+const RBCS = [[.05, .25], [.17, .7], [.29, .35], [.41, .8], [.53, .2], [.64, .55], [.76, .3], [.88, .75], [.97, .45], [.35, .6]];
+function vessel(eps) {
+  const x1 = 18, x2 = 196, yt = 90, yb = 140, flowing = !!S && S.t >= 1 && S.t < 6;
+  const travel = S ? 38 * (Math.min(Math.max(S.t, 1), 6) - 1) : 0, d = 16 * eps;
+  let h = `<text x="${x1}" y="82" font-size="12.5" font-weight="600" fill="${TXT}">In a vessel: blood flow pushes the clot</text>`;
+  h += `<rect x="${x1}" y="${yt}" width="${x2 - x1}" height="${yb - yt}" fill="#fbe9e7"/>`;
+  RBCS.forEach(([u, v], i) => { const x = x1 + 4 + ((u * (x2 - x1 - 8) + travel * (1 + .25 * (i % 3))) % (x2 - x1 - 8)), y = yt + 4 + v * (yb - yt - 8);
+    h += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(i * 37) % 180})"><ellipse rx="3.4" ry="2.3" fill="url(#rbc)" opacity=".85"/></g>`; });
+  // the clot: a mound fixed to the lower wall, sheared downstream by the flow
+  let p = '';
+  for (let i = 0; i <= 24; i++) { const th = Math.PI * (1 - i / 24), y = yb - 30 * Math.sin(th), x = 100 + 26 * Math.cos(th) + d * (yb - y) / 30; p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }
+  h += `<path d="${p}Z" fill="url(#clotg)" stroke="#3d050a" stroke-width=".8"/>`;
+  h += `<path d="M${84 + d * .2} ${yb - 5}L${96 + d * .7} ${yb - 22}L${110 + d * .4} ${yb - 9}M${92 + d * .5} ${yb - 14}L${114 + d * .3} ${yb - 4}" stroke="#f6dcc8" stroke-width=".8" fill="none" opacity=".6"/>`;
+  h += `<rect x="${x1}" y="${yt - 6}" width="${x2 - x1}" height="6" fill="url(#vwall)"/><rect x="${x1}" y="${yb}" width="${x2 - x1}" height="6" fill="url(#vwall)"/>`;
+  if (flowing) h += `<line x1="${x1 + 8}" y1="${yt + 9}" x2="${x1 + 40}" y2="${yt + 9}" stroke="#d9481f" stroke-width="2.2"/><path d="M${x1 + 40} ${yt + 5}l7 4l-7 4z" fill="#d9481f"/><text x="${x1 + 52}" y="${yt + 13}" font-size="12" font-weight="600" fill="#d9481f">flow</text>`;
+  return h;
+}
 function drawEl(k, eps, sig, ev) { let h = wall(), g = '', hx;
   if (k === 'sp') { hx = 110 + 90 * eps; g += coil(14, hx, 40, 12, 9); }
   else if (k === 'dp') { const px = 40 + 90 * eps; hx = px + 55; flow(k, px); g += rod(14, 24, 40) + cyl(k, 24, 180, 40, px, 13) + rod(px, hx, 40); }
@@ -125,6 +148,7 @@ function drawEl(k, eps, sig, ev) { let h = wall(), g = '', hx;
     g += rod(xb, hx, 40); }
   g += tail(hx, sig);
   if (M === 1) h += hanger(k, hx, !!S && S.t >= 1 && S.t < 6);
+  if (M === 1 && k === 'po') h += vessel(eps);
   h += `<g filter="url(#sh)">${g}</g>`;
   return h + `<text x="318" y="12" text-anchor="end" font-size="13" font-weight="600" fill="${TXT}">ε = ${eps.toFixed(2)}    σ = ${sig.toFixed(2)}</text>`; }
 const YMAX2 = { sp: 1.25, dp: 5.2, po: 2.2 };
