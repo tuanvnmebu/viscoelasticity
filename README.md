@@ -1,4 +1,4 @@
-# Viscoelasticity from Scratch
+# Viscoelasticity
 
 Study notes on linear viscoelasticity with interactive simulations, built with [Quarto](https://quarto.org).
 Every push to `main` rebuilds the website and the PDF and publishes them to GitHub Pages.

@@ -11,13 +11,11 @@ project:
     - "sims/**"
 
 book:
-  title: "Viscoelasticity from Scratch"
-  subtitle: "Study notes based on D. Roylance, *Engineering Viscoelasticity* (MIT)"
+  title: "Viscoelasticity"
   author:
     - name: "Anh Tuan Le"
       affiliations:
-        - name: "Binghamton University"
-          department: "Department of Mechanical Engineering"
+        - name: "Department of Mechanical Engineering, Binghamton University"
           city: "Binghamton"
           region: "NY"
           country: "USA"

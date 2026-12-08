@@ -1,8 +1,8 @@
 # Stress, strain, modulus, compliance {#sec-basics}
 
-These four ideas are the foundation for every later chapter. Picture pulling a bar of material, as in @fig-bar.
+These four ideas are the foundation for every later chapter. Picture pulling a bar of material, as in the simulation below.
 
-![A bar of length $L_0$ and cross-sectional area $A$ is pulled by a force $F$ and stretches by $\Delta L$. Right: stress plotted against strain is a straight line with slope $E$.](figures/stress-strain.png){#fig-bar width="95%"}
+{{< sim file="stress-strain" height="490" caption="Pull a bar with a force F. Change the force, the area and the material, and watch the point move along a line of slope E." >}}
 
 ## Stress: force per unit area
 
@@ -19,7 +19,7 @@ where $F$ is the applied force and $A$ is the cross-sectional area.
 
 Dividing by the area tells us how much force **each small piece of material** carries, so large and small samples can be compared fairly.
 
-Units: Pa (N/m²). In practice we use MPa ($10^6$ Pa) or GPa ($10^9$ Pa).
+Units: Pa (N/m²).
 
 ## Strain: stretch relative to the original length
 
@@ -44,7 +44,7 @@ $$
 \sigma = E\,\varepsilon
 $$ {#eq-hooke}
 
-The constant $E$ is **Young's modulus** (also called the elastic modulus). In @fig-bar it is the **slope** of the line.
+The constant $E$ is **Young's modulus** (also called the elastic modulus). In the simulation it is the **slope** of the line.
 
 - Large $E$: a large stress is needed to stretch it, so the material is **stiff**. Steel has $E \approx 200$ GPa.
 - Small $E$: easy to stretch, so the material is **compliant**. Rubber has $E \approx 0.001$ to $0.01$ GPa.

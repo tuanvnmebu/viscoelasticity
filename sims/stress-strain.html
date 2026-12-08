@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulling a bar: stress and strain</title><link rel="stylesheet" href="lib/sim.css">
+<style>
+  .bar svg text { stroke: none; font: 16.5px system-ui, sans-serif; }
+  .bar svg text.b { font-weight: 600; }
+  .bar svg text.s { font-size: 14px; }
+  .ctl { grid-template-columns: 9em minmax(0, 1fr) 6em; }
+</style></head>
+<body>
+<div class="row">
+  <button id="play">▶ Pull and release</button>
+  <button id="mStiff" class="on">Stiff plastic, E = 1 GPa</button>
+  <button id="mSoft">Soft plastic, E = 0.25 GPa</button>
+  <button id="clr">Clear graph</button>
+</div>
+<div class="ctl"><span>Force <i>F</i></span><input id="sF" type="range" min="0" max="200" step="1" value="150"><b id="vF"></b></div>
+<div class="ctl"><span>Area <i>A</i></span><input id="sA" type="range" min="10" max="20" step="1" value="10"><b id="vA"></b></div>
+<div class="two">
+  <div class="bar">
+    <svg id="bar" viewBox="0 0 420 200" width="100%" role="img" aria-label="A bar fixed to a wall, pulled by a force"></svg>
+    <div class="reads">
+      <span>stress σ = F/A<b id="rS"></b></span>
+      <span>strain ε = ΔL/L₀<b id="rE"></b></span>
+      <span>modulus E = σ/ε<b id="rM"></b></span>
+    </div>
+  </div>
+  <div><div class="leg" id="lg"></div><div class="fig" style="min-height:240px"><svg id="g" role="img" aria-label="Stress against strain"></svg></div></div>
+</div>
+<p class="note" id="nt"></p>
+<script src="lib/plot.js"></script>
+<script>
+{
+/* ===== Parameters: edit here ===== */
+const L0 = 100;                         // original length, mm
+const MAT = { stiff: { E: 1000, c: C1, n: 'stiff, E = 1 GPa' },     // E in MPa
+              soft:  { E: 250,  c: C2, n: 'soft, E = 0.25 GPa' } };
+const FMAX = 200, MAG = 4;              // largest force (N); stretch is drawn MAG times larger than real
+
+/* ===== State ===== */
+const S = { F: 150, A: 10, m: 'stiff', anim: null };
+const reach = { stiff: 0, soft: 0 };   // largest strain reached so far with each material (%)
+const sig = () => S.F / S.A;            // N/mm² = MPa
+const eps = () => sig() / MAT[S.m].E;   // strain (fraction)
+
+/* ===== Drawing of the bar ===== */
+const INK = '#1a1a1a', MUT = '#5c6170';
+function drawBar() {
+  const e = eps(), s = sig(), x0 = 40, Lp = 220, cy = 92;
+  const h = 9 * Math.sqrt(S.A), xe = x0 + Lp * (1 + MAG * e);
+  const fill = mix('#e8f0fc', '#d9481f', Math.min(1, s / 20));
+  let o = '';
+  // wall
+  o += `<line x1="${x0}" y1="${cy - 46}" x2="${x0}" y2="${cy + 46}" stroke="${INK}" stroke-width="2"/>`;
+  for (let y = cy - 42; y <= cy + 46; y += 9) o += `<line x1="${x0}" y1="${y}" x2="${x0 - 7}" y2="${y - 7}" stroke="${INK}" stroke-width="0.8"/>`;
+  // original length (dashed) and L0 dimension
+  o += `<rect x="${x0}" y="${cy - h / 2}" width="${Lp}" height="${h}" fill="none" stroke="${C3}" stroke-dasharray="4 3"/>`;
+  o += `<path d="M${x0} ${cy - h / 2 - 16}v-8M${x0} ${cy - h / 2 - 20}H${x0 + Lp}M${x0 + Lp} ${cy - h / 2 - 16}v-8" fill="none" stroke="${MUT}"/>`;
+  o += `<text x="${x0 + Lp / 2}" y="${cy - h / 2 - 26}" text-anchor="middle" fill="${MUT}">L₀ = ${L0} mm</text>`;
+  // the stretched bar, with equally spaced marks that spread apart uniformly
+  o += `<rect x="${x0}" y="${cy - h / 2}" width="${xe - x0}" height="${h}" fill="${fill}" stroke="${C1}" stroke-width="1.2"/>`;
+  for (let i = 1; i < 10; i++) { const x = x0 + (xe - x0) * i / 10; o += `<line x1="${x}" y1="${cy - h / 2 + 3}" x2="${x}" y2="${cy + h / 2 - 3}" stroke="${C1}" stroke-opacity=".35"/>`; }
+  o += `<ellipse cx="${xe}" cy="${cy}" rx="5" ry="${h / 2}" fill="${fill}" stroke="${C1}" stroke-width="1.2"/>`;
+  // force arrow
+  if (S.F > 0) { const L = 12 + 52 * S.F / FMAX;
+    o += `<line x1="${xe + 6}" y1="${cy}" x2="${xe + 6 + L}" y2="${cy}" stroke="${C2}" stroke-width="3"/><path d="M${xe + 6 + L} ${cy - 6}l9 6l-9 6z" fill="${C2}"/>`;
+    o += `<text x="${Math.min(xe + 15 + L, 416)}" y="${cy - h / 2 - 6}" text-anchor="end" class="b" fill="${C2}">F = ${S.F} N</text>`; }
+  // ΔL dimension
+  const yb = cy + h / 2 + 18, xs = x0 + Lp;
+  o += `<line x1="${xs}" y1="${cy + h / 2 + 2}" x2="${xs}" y2="${yb + 4}" stroke="${MUT}" stroke-dasharray="2 3"/>`;
+  if (xe - xs > 1) o += `<path d="M${xs} ${yb}H${xe}M${xe} ${yb - 5}v10" fill="none" stroke="${INK}"/>`;
+  o += `<text x="${x0 + 6}" y="${yb + 20}" class="b" fill="${INK}">A = ${S.A} mm²</text>`;
+  o += `<text x="${xs}" y="${yb + 20}" class="b" fill="${INK}">ΔL = ${(e * L0).toFixed(2)} mm</text>`;
+  o += `<text x="410" y="194" text-anchor="end" class="s" fill="${MUT}">stretch drawn ${MAG}× larger than real</text>`;
+  bar.innerHTML = o;
+}
+
+/* ===== Stress-strain graph ===== */
+legend('lg', [{ c: C1, t: MAT.stiff.n }, { c: C2, t: MAT.soft.n }, { dot: true, c: INK, t: 'now' }]);
+const drawG = plot('g', () => ({
+  x: { min: 0, max: 8 }, y: { min: 0, max: 20 }, xl: 'strain ε (%)', yl: 'stress σ (MPa)',
+  series: Object.keys(MAT).flatMap(k => [
+    { d: [[0, 0], [8, MAT[k].E * 0.08]], c: MAT[k].c, w: 1.2, dash: '3 5', op: .45 },
+    { d: [[0, 0], [reach[k], MAT[k].E * reach[k] / 100]], c: MAT[k].c, w: 3.5 } ]),
+  pts: [{ d: [[eps() * 100, sig()]], c: MAT[S.m].c, r: 6 }],
+  notes: [{ x: 1.6, y: 16, t: 'slope = E', cl: 'tl', a: 'end', dx: -6 }]
+}));
+
+/* ===== Update everything ===== */
+function up() {
+  reach[S.m] = Math.max(reach[S.m], eps() * 100);
+  vF.textContent = S.F + ' N'; vA.textContent = S.A + ' mm²';
+  sF.value = S.F; sA.value = S.A;
+  rS.textContent = sig().toFixed(1) + ' MPa';
+  rE.textContent = (eps() * 100).toFixed(2) + ' %';
+  rM.textContent = S.F > 0 ? (MAT[S.m].E / 1000).toFixed(2) + ' GPa' : '–';
+  nt.textContent = S.A > 10
+    ? 'A thicker bar spreads the same force over more area: stress and strain both fall, but the point stays on the same line. E belongs to the material, not to the bar.'
+    : 'Drag the force or press the button. Stress and strain grow together along a straight line whose slope is E. Switch material to compare slopes.';
+  drawBar(); drawG();
+}
+
+/* ===== Animation: pull up to the largest force, hold, release ===== */
+function stop() { if (S.anim) cancelAnimationFrame(S.anim); S.anim = null; play.textContent = '▶ Pull and release'; play.classList.remove('on'); }
+play.onclick = () => {
+  if (S.anim) return stop();
+  const t0 = performance.now(), F0 = S.F, up_ = 2.4, hold = 0.7, down = 1.8;
+  play.textContent = '■ Stop'; play.classList.add('on');
+  const step = now => {
+    const t = (now - t0) / 1000;
+    if (t < up_) S.F = Math.round(F0 + (FMAX - F0) * t / up_);
+    else if (t < up_ + hold) S.F = FMAX;
+    else if (t < up_ + hold + down) S.F = Math.round(FMAX * (1 - (t - up_ - hold) / down));
+    else { S.F = 0; up(); return stop(); }
+    up(); S.anim = requestAnimationFrame(step);
+  };
+  S.anim = requestAnimationFrame(step);
+};
+sF.oninput = () => { stop(); S.F = +sF.value; up(); };
+sA.oninput = () => { S.A = +sA.value; up(); };
+const setM = m => { S.m = m; mStiff.classList.toggle('on', m === 'stiff'); mSoft.classList.toggle('on', m === 'soft'); up(); };
+mStiff.onclick = () => setM('stiff'); mSoft.onclick = () => setM('soft');
+clr.onclick = () => { reach.stiff = reach.soft = 0; up(); };
+up();
+}
+</script></body></html>

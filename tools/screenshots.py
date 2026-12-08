@@ -18,6 +18,7 @@ ACTIONS = {
     "pulling-spring-dashpot": [("#bs", 7200), ("#bf", 4300)],
     "time-temperature": [("#shift", 1600)],
     "creep-relaxation": [("#bb", 300)],
+    "stress-strain": [("#mSoft", 300)],
 }
 WIDTH = {"overview-map": 1000}
 
@@ -53,10 +54,6 @@ def main():
             page.wait_for_timeout(300)
             page.locator("#g").screenshot(path=str(ROOT / "figures" / "models.png"))
             print("figures/models.png ok")
-            page = browser.new_page(viewport={"width": 680, "height": 360}, device_scale_factor=2)
-            page.goto((ROOT / "figures" / "stress-strain.svg").as_uri())
-            page.screenshot(path=str(ROOT / "figures" / "stress-strain.png"))
-            print("figures/stress-strain.png ok")
         browser.close()
 
 

@@ -1,6 +1,6 @@
 # Project notes for Claude Code
 
-This folder is a **Quarto book** ("Viscoelasticity from Scratch"): a website with interactive simulations, plus a PDF version. It is published to GitHub Pages by `.github/workflows/publish.yml` on every push to `main`.
+This folder is a **Quarto book** ("Viscoelasticity"): a website with interactive simulations, plus a PDF version. It is published to GitHub Pages by `.github/workflows/publish.yml` on every push to `main`.
 
 The owner reads Vietnamese and prefers explanations in Vietnamese, with technical terms kept in English. **All content in the book itself must be in English.**
 
@@ -10,7 +10,7 @@ The owner reads Vietnamese and prefers explanations in Vietnamese, with technica
 - `index.qmd`: the Overview (chapter 0) with the clickable map of the notes.
 - `00-*.qmd` … `10-*.qmd`: chapters 1–11.
 - `authoring-guide.qmd`: appendix with syntax for authors.
-- `styles.css`: website fonts and sizes. `mathjax-font.html`: website math font (STIX Two).
+- `styles.css`: website fonts and sizes. `mathjax-font.html`: website math font (default LaTeX-style; STIX Two optional).
 - `figures/`: static figures. `figures/models-source.html` is the source of `figures/models.png`.
 - `sims/*.html`: standalone interactive simulations; `sims/lib/plot.js` and `sims/lib/sim.css` are shared by them.
 - `sims/*.png`: screenshot of each simulation, used in the PDF instead of the interactive version.

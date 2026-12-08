@@ -2,27 +2,17 @@
 
 A **viscoelastic** material responds to load partly like an elastic solid and partly like a viscous fluid. Its stiffness depends on how long, how fast and at what temperature it is loaded. Polymers and polymer-matrix composites are the main examples: a plastic shelf that sags over months, a rubber mount that damps vibration, a pipe that slowly swells under pressure.
 
-These notes build the subject from the ground up, one small step per chapter. They follow D. Roylance's MIT notes *Engineering Viscoelasticity*, and focus on **linear** viscoelasticity as an engineering tool: how to describe a material, how to measure it, and how to use it in design.
+These notes follow D. Roylance's MIT notes *Engineering Viscoelasticity*, and focus on **linear** viscoelasticity as an engineering tool: how to describe a material, how to measure it, and how to use it in design.
 
 ## Map of the notes
 
-{{< sim file="overview-map" height="480" caption="Map of the notes. Part A builds the vocabulary; Parts B and C are two views of the same linear theory, in time and in frequency, ending with design. On the website, click a box to open its chapter." >}}
+{{< sim file="overview-map" height="430" caption="Map of the notes. Click a box to open its chapter." >}}
 
 **Part A. Foundations.** Stress, strain and stiffness; the difference between elastic, viscous and viscoelastic behaviour; and the molecular reasons polymers behave this way, including the glass transition.
 
 **Part B. Linear viscoelasticity in time.** The two basic tests, creep and stress relaxation; what linearity means; spring–dashpot models up to the Prony series used in finite-element software; Boltzmann superposition for arbitrary load histories; and time–temperature superposition.
 
 **Part C. Frequency and design.** Sinusoidal loading, the storage and loss moduli and damping; then the Laplace transform and the correspondence principle, which turn elastic handbook solutions into viscoelastic ones.
-
-## How to use these notes
-
-::: {.callout-note}
-## Website and PDF
-- **Website:** the simulations run in the page. Drag sliders and press buttons to see each idea in action.
-- **PDF** (download button in the sidebar): each simulation is replaced by a screenshot, for printing.
-:::
-
-Each chapter ends with a table of **key terms** and a short **check yourself** question with a hidden answer.
 
 ## Notation
 
