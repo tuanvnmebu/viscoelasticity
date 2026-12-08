@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulus-temperature map</title><link rel="stylesheet" href="lib/sim.css"></head>
+<body>
+<div class="row"><button id="bx" class="on">Crosslinked</button><button id="bu">Not crosslinked</button></div>
+<div class="ctl"><label for="T">Temperature, T − T<sub>g</sub></label><input type="range" id="T" min="-100" max="160" step="1" value="-60"><b id="Tv"></b></div>
+<div class="reads"><div>Regime<b id="rg"></b></div><div>Modulus E<b id="rE"></b></div></div>
+<p class="note" id="desc"></p>
+<div class="fig" style="min-height:300px"><svg id="f" role="img" aria-label="Modulus versus temperature with a movable marker"></svg></div>
+<p class="note">Schematic curves. The crosslinked network keeps a rubbery plateau; without crosslinks the polymer eventually flows.</p>
+<script src="lib/plot.js"></script>
+<script>
+{
+/* ===== Schematic model of log10(E) versus T − Tg ===== */
+const lgG = x => Math.log10(3e9) - 0.0016 * (x + 100);          // glassy, slowly softening
+const sg  = x => 1 / (1 + Math.exp(-(x - 8) / 6));               // the glass transition step
+const lgR = x => Math.log10(3e6 * (x + 300) / 300);              // rubbery: E = 3NRT rises with T
+const lgF = x => 1 / (1 + Math.exp(-(x - 108) / 7));             // flow of an uncrosslinked melt
+const Ex = x => 10 ** (lgG(x) * (1 - sg(x)) + lgR(x) * sg(x));
+const Eu = x => 10 ** ((lgG(x) * (1 - sg(x)) + 6.35 * sg(x)) * (1 - lgF(x)) + 3.6 * lgF(x));
+const S = { x: true, T: -60 };
+const regime = (T, xl) => T < -12 ? ['Glassy', 'Chains are frozen; only bonds stretch. Stiff and brittle.']
+  : T < 32 ? ['Leathery (viscoelastic)', 'Chains uncoil on the same time scale as the load. Time matters most here.']
+  : (T < 100 || xl) ? ['Rubbery', 'Chains uncoil almost instantly. Soft, large reversible strains.']
+  : ['Flow', 'Entanglements slip and the polymer behaves as a viscous liquid.'];
+const fmtE = E => E >= 1e9 ? (E / 1e9).toFixed(2) + ' GPa' : E >= 1e6 ? (E / 1e6).toFixed(1) + ' MPa' : (E / 1e3).toFixed(0) + ' kPa';
+const draw = plot('f', () => { const xs = lin(-100, 160, 260), E = S.x ? Ex : Eu;
+  return { x: { min: -100, max: 160 }, y: { min: 1e3, max: 3e10, log: true }, xl: 'T − Tg (°C)', yl: 'modulus E (Pa)',
+    bands: [{ x0: -100, x1: -12, c: C1, o: .05, t: 'glassy' }, { x0: -12, x1: 32, c: C2, o: .1, t: 'leathery' }, { x0: 32, x1: 100, c: C1, o: .03, t: 'rubbery' }, { x0: 100, x1: 160, c: C3, o: S.x ? .03 : .12, t: S.x ? 'rubbery' : 'flow' }],
+    series: [{ d: xs.map(x => [x, (S.x ? Eu : Ex)(x)]), c: C3, w: 1.5, dash: '4 4' }, { d: xs.map(x => [x, E(x)]), c: S.x ? C1 : C2, w: 3 }],
+    pts: [{ d: [[S.T, E(S.T)]], c: INK, r: 7 }], vl: [{ x: 0, t: 'Tg', dy: 34 }] }; });
+function up() { S.T = +document.getElementById('T').value; const E = (S.x ? Ex : Eu)(S.T), r = regime(S.T, S.x);
+  document.getElementById('Tv').textContent = (S.T > 0 ? '+' : '') + S.T + ' °C'; document.getElementById('rg').textContent = r[0];
+  document.getElementById('rE').textContent = fmtE(E); document.getElementById('desc').textContent = r[1]; draw(); }
+document.getElementById('T').addEventListener('input', up);
+document.getElementById('bx').onclick = () => { S.x = true; bx.classList.add('on'); bu.classList.remove('on'); up(); };
+document.getElementById('bu').onclick = () => { S.x = false; bu.classList.add('on'); bx.classList.remove('on'); up(); };
+up();
+}
+</script></body></html>

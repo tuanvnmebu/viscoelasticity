@@ -1,0 +1,98 @@
+# Why polymers are viscoelastic {#sec-molecular}
+
+@sec-elastic-viscous showed *what* viscoelastic behaviour looks like. This chapter explains *why* polymers behave that way, starting from their molecules.
+
+## Two ways to deform
+
+When a polymer is loaded, its atoms can move in two fundamentally different ways.
+
+**Bond stretching (energetic).** The lengths and angles of the covalent bonds distort, moving atoms to positions of higher internal energy. The motion is tiny and almost instantaneous, about $10^{-12}$ s. This is the spring part of the response.
+
+**Chain uncoiling (entropic).** If the molecules are mobile enough, segments rotate about the backbone carbon–carbon single bonds and the coiled chains straighten out in the direction of the load. This changes the *shape* (conformation) of the molecule rather than its bonds. A straighter chain is more ordered, so its **conformational entropy** decreases. This motion is cooperative and comparatively slow, and its speed depends on how much room the chain segments have to move. This is the dashpot part of the response.
+
+Rubber deforms almost entirely by uncoiling, with very little bond distortion.
+
+## Energetic versus entropic stiffness
+
+The first and second laws of thermodynamics together say that mechanical work $f\,dx$ done on a material either raises its internal energy $U$ or lowers its entropy $S$:
+
+$$
+f\,dx = dU - T\,dS
+$$ {#eq-thermo}
+
+The entropic term is multiplied by the temperature $T$, which gives a simple experiment to tell the two kinds of stiffness apart:
+
+- Hold a **rubber band** at a fixed stretch and heat it. The force **increases**: stronger thermal motion pushes harder towards the disordered, coiled state.
+- Hold a **steel bar** at a fixed stretch and heat it. The force **decreases**: thermal expansion relieves the internal stress.
+
+## How fast do chains uncoil?
+
+The rate of conformational change is often well described by an **Arrhenius** expression:
+
+$$
+\text{rate} \propto \exp\!\left(-\frac{E^\dagger}{RT}\right)
+$$ {#eq-arrhenius}
+
+where $E^\dagger$ is an apparent **activation energy** and $R = 8.314$ J/(mol·K) is the gas constant. A useful mental picture is **free volume**: the empty space available for chain segments to move cooperatively. More free volume means faster motion.
+
+## The glass transition
+
+Because the uncoiling rate depends so strongly on temperature, a polymer passes through distinct regimes as it is heated. The temperature that separates them is the **glass transition temperature** $T_g$.
+
+{{< sim file="modulus-temperature" height="560" caption="Drag the temperature to see the modulus and the regime. Toggle crosslinking to see the difference above the rubbery plateau." >}}
+
+**Glassy ($T \ll T_g$).** Uncoiling is frozen out; only bonds can stretch. The polymer is stiff, with a **glassy modulus** $E_g$ of roughly 3 GPa, and brittle: it breaks after a few percent strain.
+
+**Leathery or viscoelastic ($T \approx T_g$).** Uncoiling happens on the same time scale as the loading, so the material is part solid, part fluid. Time effects are most important here. The polyvinyl butyral (PVB) interlayer in car windshields is used in this regime because it dissipates a lot of energy during an impact.
+
+**Rubbery ($T \gg T_g$).** Uncoiling is essentially instantaneous. The modulus has dropped by about two orders of magnitude to the **rubbery modulus** $E_r$, and large strains are fully recoverable.
+
+**Flow.** Without permanent crosslinks, chain **entanglements** act as temporary junctions and give a short rubbery plateau. At higher temperatures the entanglements slip and the polymer becomes a viscous liquid.
+
+Factors that increase molecular mobility lower $T_g$: absorbed solvents or plasticisers, stress states that open up the structure, and the absence of bulky side groups.
+
+## The rubbery modulus
+
+For a crosslinked rubber, the kinetic theory of rubber elasticity gives the stress at an extension ratio $\lambda = L/L_0$ as
+
+$$
+\sigma = NRT\left(\lambda - \frac{1}{\lambda^2}\right)
+$$ {#eq-rubber}
+
+where $N$ is the crosslink density (mol/m³). Differentiating at $\lambda = 1$ gives the initial slope:
+
+$$
+E_r = 3NRT
+$$ {#eq-er}
+
+So the rubbery modulus is set by how densely the network is crosslinked, and it rises in proportion to the absolute temperature.
+
+::: {.callout-note}
+## The modulus–temperature map
+A plot of modulus against temperature is both a design chart and a fingerprint of the molecular motions a polymer can make. Neither $E_g$ nor $E_r$ depends strongly on time; the interesting time dependence lives in the transition between them.
+:::
+
+## Key terms
+
+| Term | Meaning |
+|---|---|
+| conformational change | change of chain shape by rotation about backbone bonds |
+| conformational entropy | disorder of the chain shape; lowered by stretching |
+| activation energy $E^\dagger$ | sets how strongly a rate depends on temperature |
+| free volume | empty space that lets chain segments move |
+| glass transition temperature $T_g$ | boundary between glassy and rubbery behaviour |
+| glassy modulus $E_g$ | modulus when only bonds can stretch, about 3 GPa |
+| rubbery modulus $E_r$ | modulus after chains have uncoiled, $3NRT$ for a network |
+| crosslink density $N$ | moles of network junctions per m³ |
+| entanglement | temporary junction formed by intertwined chains |
+
+## Check yourself
+
+1. A relaxation process doubles its rate when the temperature rises from 20 °C to 30 °C. What is its apparent activation energy?
+2. A rubber has an initial modulus of 1000 psi (6.9 MPa) at 20 °C and a density of 1.1 g/cm³. Find the crosslink density $N$ and the molecular weight between crosslinks $M_c = \rho / N$.
+
+::: {.callout-tip collapse="true"}
+## Show answers
+1. From @eq-arrhenius, $\ln 2 = \dfrac{E^\dagger}{R}\left(\dfrac{1}{293.15} - \dfrac{1}{303.15}\right)$, so $E^\dagger \approx 51$ kJ/mol.
+2. $N = E/(3RT) = 6.9\times10^6 / (3 \times 8.314 \times 293.15) \approx 944$ mol/m³, and $M_c = 1100\ \text{kg/m}^3 / 944\ \text{mol/m}^3 \approx 1.165$ kg/mol $= 1165$ g/mol.
+:::

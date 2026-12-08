@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strain rate: spring, dashpot, polymer</title>
+<style>
+  body{margin:0;padding:12px 16px;background:#fff;color:#1a1a1a;font:15px/1.5 system-ui,sans-serif}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  .top label{font-size:14px;color:#555;min-width:150px}
+  .top input{flex:1}
+  .top b{min-width:90px;text-align:right;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:10px}
+  .grid h3{margin:0;font-size:14px;font-weight:600}.grid p{margin:0;font-size:13px;color:#666}
+  .leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:12px;color:#555}
+  .leg span{display:flex;align-items:center;gap:6px}
+  svg text{font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="top">
+  <label for="sp">Strain rate</label>
+  <input type="range" id="sp" min="-1" max="1" step="0.05" value="0">
+  <b id="spv"></b>
+</div>
+<div class="grid" id="grid"></div>
+<div class="leg">
+  <span><svg width="22" height="10"><line x1="1" x2="21" y1="5" y2="5" stroke="#257de0" stroke-width="3"/></svg>current rate</span>
+  <span><svg width="22" height="10"><line x1="1" x2="21" y1="5" y2="5" stroke="#888780" stroke-width="1.5" stroke-dasharray="3 3"/></svg>slowest and fastest, for comparison</span>
+</div>
+<script>
+/* ===== Stress when pulled steadily to strain e at rate R ===== */
+const P=[
+  {n:'Spring (elastic)',        s:'σ = E·ε',           f:(e,R)=>e},
+  {n:'Dashpot (viscous)',       s:'σ = η·ε̇',          f:(e,R)=>e<=0?0:0.1*R},
+  {n:'Polymer (viscoelastic)',  s:'in between',  f:(e,R)=>0.2*e+0.8*R*0.1*(1-Math.exp(-e/(R*0.1)))}
+];
+document.getElementById('grid').innerHTML=P.map((p,i)=>`<div><h3>${p.n}</h3><p>${p.s}</p><svg id="s${i}" viewBox="0 0 200 170" width="100%"></svg><p id="r${i}"></p></div>`).join('');
+const X=e=>30+e*160, Y=s=>140-s/1.1*125;
+const path=(f,R)=>{let d='';for(let k=0;k<=100;k++){const e=k/100;d+=(k?'L':'M')+X(e).toFixed(1)+' '+Y(f(e,R)).toFixed(1)}return d};
+function draw(){
+  const R=Math.pow(10,+document.getElementById('sp').value);
+  document.getElementById('spv').textContent=(R>=1?R.toFixed(1):R.toFixed(2))+' × reference';
+  P.forEach((p,i)=>{
+    document.getElementById('s'+i).innerHTML=`<line x1="30" y1="140" x2="192" y2="140" stroke="#c2c2c2"/><line x1="30" y1="10" x2="30" y2="140" stroke="#c2c2c2"/>
+      <text x="190" y="158" text-anchor="end" font-size="12" fill="#666">strain ε</text><text x="34" y="20" font-size="12" fill="#666">stress σ</text>
+      <path d="${path(p.f,0.1)}" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <path d="${path(p.f,10)}" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <path d="${path(p.f,R)}" fill="none" stroke="#257de0" stroke-width="3" stroke-linejoin="round"/>`;
+    document.getElementById('r'+i).textContent='final σ: '+p.f(1,R).toFixed(2);
+  });
+}
+document.getElementById('sp').addEventListener('input',draw);
+draw();
+</script>
+</body>
+</html>
