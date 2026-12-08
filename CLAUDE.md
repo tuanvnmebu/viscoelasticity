@@ -34,11 +34,16 @@ quarto render             # website + PDF (needs TinyTeX: quarto install tinytex
 python tools/screenshots.py   # refresh PNG fallbacks (needs: pip install playwright && playwright install chromium)
 ```
 
-## Publishing to GitHub Pages (first time)
+## Current state and focus
 
-1. `gh auth login` (the owner must complete this in the browser).
-2. `gh repo create viscoelasticity --public --source=. --push`
-3. Enable Pages with GitHub Actions as the source:
-   `gh api -X POST repos/{owner}/viscoelasticity/pages -f build_type=workflow`
-4. Run the workflow: `gh workflow run publish.yml`, then watch it with `gh run watch`.
-5. The site is at `https://{owner}.github.io/viscoelasticity/`.
+- Published: repo `tuanvnmebu/viscoelasticity`, site https://tuanvnmebu.github.io/viscoelasticity/. Every push to `main` redeploys (about 2 minutes).
+- The owner's research focus is **blood clots** (and blood flow). Chapters 1–2 use blood-clot examples in text and simulations (`sims/stress-strain.html`, `sims/elastic-viscous-lab.html`); later chapters still follow Roylance's polymer examples. Clot moduli in the simulations are illustrative, not from a specific paper.
+- The old molecular chapter (`02-molecular.qmd`) was removed and condensed into the section `#sec-origin` at the end of chapter 2; its figure is `figures/three-regimes.svg` (PNG made by `tools/screenshots.py`).
+- Simulation frames get a `?v=<build time>` tag (in `_extensions/sim/sim.lua`) so browsers always load the latest version.
+- Workflow the owner likes: show a screenshot or summary of changes, then commit with a clear message and push; verify the live site after deploy.
+
+## Local setup on the owner's machine (WSL, no sudo)
+
+- Quarto: installed in `~/opt/quarto`, linked as `~/.local/bin/quarto`.
+- Playwright for screenshots: virtual environment `~/.venvs/viscotools`. Run `~/.venvs/viscotools/bin/python tools/screenshots.py`.
+- `gh` is logged in as `tuanvnmebu`. TinyTeX is not installed locally; the PDF is built by GitHub Actions.
