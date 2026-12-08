@@ -24,7 +24,7 @@ return {
     end
     if quarto.doc.is_format("html") then
       local html = '<figure class="sim">'
-        .. '<iframe src="sims/' .. esc(file) .. '.html" style="height:' .. esc(height) .. 'px" loading="lazy" title="' .. esc(caption) .. '"></iframe>'
+        .. '<iframe src="sims/' .. esc(file) .. '.html?v=' .. os.time() .. '" style="height:' .. esc(height) .. 'px" loading="lazy" title="' .. esc(caption) .. '"></iframe>'
         .. '<figcaption>' .. esc(caption) .. '</figcaption></figure>'
       return pandoc.Blocks({ pandoc.RawBlock("html", html) })
     else
