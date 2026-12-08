@@ -19,6 +19,7 @@ ACTIONS = {
     "time-temperature": [("#shift", 1600)],
     "creep-relaxation": [("#bb", 300)],
     "stress-strain": [("#mSoft", 300)],
+    "elastic-viscous-lab": [("#go1", 6600)],
 }
 WIDTH = {"overview-map": 1000}
 

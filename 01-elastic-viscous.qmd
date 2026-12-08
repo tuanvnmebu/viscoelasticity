@@ -4,95 +4,55 @@ In @sec-basics we met $\sigma = E\varepsilon$. Not every material obeys it. The 
 
 ## Three kinds of material
 
-### Elastic: stress depends on how far it is stretched
+**Elastic: stress depends on how far it is stretched.** Modelled by a **spring**:
 
 $$
 \sigma = E\,\varepsilon
-$$
+$$ {#eq-spring-law}
 
-- Modelled by a **spring**.
-- Depends only on the current strain, **not on the speed**.
-- The work you put in is **stored** and fully returned when you let go.
-
-### Viscous: stress depends on how fast it is stretched
+**Viscous: stress depends on how fast it is stretched.** Modelled by a **dashpot**, a piston moving through an oil-filled cylinder:
 
 $$
 \sigma = \eta\,\dot\varepsilon
 $$ {#eq-newton}
 
-Two new quantities appear:
+Here $\dot\varepsilon = d\varepsilon/dt$ is the **strain rate** (1/s) and $\eta$ is the **viscosity** (Pa·s). Water is about 0.001 Pa·s; honey about 10 Pa·s.
 
-- The **strain rate** $\dot\varepsilon = d\varepsilon/dt$ is how fast the strain changes, in units of 1/s. For example, $\dot\varepsilon = 0.01\ \text{s}^{-1}$ means 1% more stretch every second.
-- The **viscosity** $\eta$ measures how "thick" a fluid is, in Pa·s. Water is about 0.001 Pa·s and honey about 10 Pa·s.
+**Viscoelastic: depends on both, and on time.** A polymer behaves partly like a spring and partly like a dashpot.
 
-Properties:
+## Two experiments
 
-- Modelled by a **dashpot**: a piston moving through an oil-filled cylinder, like a shock absorber.
-- Depends only on the **speed**, not on how far it has moved. At rest ($\dot\varepsilon = 0$) the stress is zero.
-- The work you put in is **dissipated** as heat and cannot be recovered.
+The simulation runs two experiments on a spring, a dashpot and a simple polymer model:
 
-### Viscoelastic: depends on both
+1. **Hang a weight, then remove it.** The same stress acts on all three from $t = 1$ to $t = 6$. Watch the strain against time.
+2. **Pull steadily, slow or fast.** The strain grows at a constant rate up to $\varepsilon = 1$, then the hand holds still. Watch the stress against strain.
 
-The stress depends on how far and how fast the material is stretched, and, as later chapters show, on its whole **history** of deformation. Part of the work is stored and part is dissipated.
+{{< sim file="elastic-viscous-lab" height="820" caption="Spring, dashpot and polymer in two experiments: hanging a weight, and pulling at a constant rate. The graphs are traced as the motion happens." >}}
 
-## Hanging a weight: three responses
+## Summary
 
-Hang the same weight on three objects, hold it for a while, then remove it:
+|  | **Spring** (elastic) | **Dashpot** (viscous) | **Polymer** (viscoelastic) |
+|---|---|---|---|
+| Law | $\sigma = E\varepsilon$ | $\sigma = \eta\dot\varepsilon$ | both, combined |
+| Depends on | **position**: how far | **speed**: how fast | both, and **time** |
+| Exp. 1: weight on | stretches at once, then stays | no instant stretch; **flows** steadily | stretches partly at once, then **creeps** |
+| Exp. 1: weight off | springs back at once | **stays put**: permanent deformation | springs back partly at once, then **recovers** slowly |
+| Exp. 2: slow vs fast | both curves **coincide** | faster pull, **higher** flat line | faster pull, **stiffer** curve |
+| Exp. 2: holding still | force stays | force drops to **zero at once** | force **decays gradually** (stress relaxation) |
+| Energy | stored, fully returned | dissipated as heat | partly stored, partly dissipated |
 
-{{< sim file="hanging-weight" height="420" caption="Strain against time when a weight hangs from t = 1 to t = 6." >}}
-
-- **Spring:** stretches at once and springs back at once. Time plays no role.
-- **Honey:** does not stretch at once but **flows** steadily. When the load is removed it stays where it is: the deformation is **permanent**.
-- **Polymer:** stretches partly at once, then keeps stretching slowly even though the stress is constant. This slow extra stretch is called **creep**. On unloading it shrinks partly at once and then slowly recovers the rest (**recovery**).
-
-## Pulling slowly and quickly: where the graphs come from
-
-In the simulation below the hand pulls **steadily** (constant strain rate) up to $\varepsilon = 1$, then **holds still**. Press "Pull slowly", then "Pull quickly", and compare.
-
-{{< sim file="pulling-spring-dashpot" height="640" caption="Pulling a spring, a dashpot, and a spring in series with a dashpot. The stress-strain graph is traced as the motion happens." >}}
-
-### Spring
-
-**While pulling:** the force grows exactly as the spring lengthens. At $\varepsilon = 0.2$ we have $\sigma = 0.2E$; at $\varepsilon = 1$, $\sigma = E$. Joining the points gives a **straight line through the origin**.
-
-**Pulling faster?** $\sigma = E\varepsilon$ contains no speed, so **both lines coincide**.
-
-**Holding still:** the spring keeps its length, so the force stays the same.
-
-### Dashpot
-
-Think of dragging a spoon through honey: the faster the spoon moves, the harder you must push, no matter how far it has travelled.
-
-**Pulling steadily:** constant speed means constant force. The graph is a **horizontal line** at height $\eta\dot\varepsilon$.
-
-**Pulling faster?** Four times the speed gives four times the force, so the line sits **four times higher**.
-
-**Holding still:** zero speed means the force **drops to zero at once**.
-
-### Spring in series with a dashpot
-
-Because the two parts are in series, they **carry the same force**. This is the key to the graph.
-
-1. **At first:** the force is small, so the dashpot barely moves and almost all the stretch goes into the spring. The graph starts **as steep as the spring's**.
-2. **Then:** the spring tightens, the force grows, and the dashpot speeds up, taking over more and more of the motion.
-3. **Finally:** the dashpot moves exactly as fast as the hand and the spring stops stretching. The force stops rising and the graph **curves over and levels off**.
-
-**Pulling faster?** The dashpot needs a larger force to keep up, so the spring must stretch further before the curve levels off. The curve sits **higher**: the material appears **stiffer**.
-
-**Holding still:** the stretched spring keeps pulling the piston along. As the spring shortens the force **decays gradually to zero**. A constant strain with a decaying stress is called **stress relaxation**, the subject of Chapter 4.
-
-## Changing the speed continuously
-
-{{< sim file="strain-rate" height="420" caption="Drag the slider to change the strain rate. The spring never changes, the dashpot changes strongly, and the polymer lies in between." >}}
+: Spring, dashpot and polymer compared {#tbl-three-kinds}
 
 ::: {.callout-important}
-## Summary
-- A **spring** remembers **position**: a straight line, independent of speed.
-- A **dashpot** only knows **speed**: a horizontal line whose height depends on speed.
-- A **polymer** starts like a spring and ends like a dashpot: a curve that gets stiffer when pulled faster.
+## Remember
+1. A spring remembers **position**; a dashpot only knows **speed**.
+2. A polymer starts like a spring and ends like a dashpot, so **time and rate both matter**.
+3. **Fast** loading makes a polymer act elastic (stiff); **slow** loading makes it act viscous (soft, flowing).
 :::
 
-**A classic example: Silly Putty.** Throw it at the floor and it bounces like a ball: the impact is very fast, so it behaves elastically. Leave it on a table and it slowly flattens like a liquid: over long times it behaves viscously. The same material changes character with the **time scale** of loading. That is the essence of viscoelasticity.
+**A classic example: Silly Putty.** Throw it at the floor and it bounces like a ball: the impact is fast, so it behaves elastically. Leave it on a table and it slowly flattens: over long times it behaves viscously.
+
+The polymer in the simulation is a spring in series with a (spring ∥ dashpot) unit. That is why, when the hand holds still, its force decays but does not reach zero. This model, the standard linear solid, is studied in @sec-models.
 
 ## Key terms
 
@@ -105,14 +65,16 @@ Because the two parts are in series, they **carry the same force**. This is the 
 | viscosity $\eta$ | resistance to flow, Pa·s |
 | spring / dashpot | mechanical models of the elastic / viscous parts |
 | creep | strain grows while the stress is held constant |
+| recovery | strain shrinks slowly after the load is removed |
 | stress relaxation | stress decays while the strain is held constant |
-| stored / dissipated energy | energy kept / energy lost as heat |
 
 ## Check yourself
 
-A motorbike shock absorber is a dashpot. Riding slowly over a small pothole, does the suspension feel soft or hard? What about riding over it fast?
+1. In Experiment 1, after the weight is removed, why does the polymer return all the way to zero strain while the dashpot does not?
+2. A motorbike shock absorber is a dashpot. Riding slowly over a small pothole, does the suspension feel soft or hard? Riding over it fast?
 
 ::: {.callout-tip collapse="true"}
-## Show answer
-Riding slowly, the piston moves slowly, so $\dot\varepsilon$ is small and the force $\eta\dot\varepsilon$ is small: the ride feels **soft**. Riding fast, the piston is forced to move quickly, so $\dot\varepsilon$ is large and the force is large: the ride feels **hard**. A dashpot's force depends on speed, not on how deep the pothole is.
+## Show answers
+1. The polymer contains springs. While the weight hangs, they are stretched and store energy; once it is removed, they pull the structure back, the dashpot inside only slowing that return down. A dashpot alone has nothing to pull it back, so it stays wherever it was left.
+2. Slowly: the piston moves slowly, $\dot\varepsilon$ is small, so the force $\eta\dot\varepsilon$ is small and the ride feels **soft**. Fast: $\dot\varepsilon$ is large, so the force is large and the ride feels **hard**. The force depends on speed, not on how deep the pothole is.
 :::

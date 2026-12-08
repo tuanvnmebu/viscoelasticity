@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring, dashpot and polymer: two experiments</title>
+<style>
+  :root { --ink: #111; --text: #2b2b2b; --line: #d6d6d6; --soft: #f3f4f7; --orange: #d9481f; --blue: #1d4ed8; --amber: #ef9f27; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 16px; background: #fff; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: 600 14.5px system-ui, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid #9aa0ab; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:hover { background: var(--soft); }
+  button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+  #ph { font-size: 15px; color: var(--text); margin: 2px 0 6px; font-weight: 500; }
+  #lg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--text); margin: 0 0 4px; }
+  #lg span { display: inline-flex; align-items: center; gap: 6px; }
+  .rw { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rw h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .rw p { margin: 0; font-size: 14px; color: var(--text); }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  @media (max-width: 560px) { .rw { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="m1">Experiment 1: hang a weight, then remove it</button>
+  <button id="m2">Experiment 2: pull steadily, slow or fast</button>
+</div>
+<div class="bar" id="acts"></div>
+<p id="ph"></p>
+<div id="lg"></div>
+<div id="rows"></div>
+<script>
+{
+/* ===== Physical parameters (edit to experiment) =====
+   Spring: sigma = E*eps.  Dashpot: sigma = ETA*epsdot.
+   Polymer: spring K1 in series with (spring K2 parallel to dashpot EV). */
+const E = 1, ETA = 4, K1 = 2.5, K2 = 1, EV = 1.2;
+const R_SLOW = 0.25, R_FAST = 1, HOLD = 2.4;
+
+const ROWS = [
+  { k: 'sp', n: 'Spring (elastic)',        d: 'σ = E·ε' },
+  { k: 'dp', n: 'Dashpot (viscous)',       d: 'σ = η·ε̇' },
+  { k: 'po', n: 'Polymer (viscoelastic)',  d: 'spring in series with (spring ∥ dashpot)' }
+];
+const INK = '#111', TXT = '#2b2b2b', AX = '#8b8f99';
+document.getElementById('rows').innerHTML = ROWS.map(r => `<div class="rw"><div><h3>${r.n}</h3><p>${r.d}</p>
+  <svg id="e_${r.k}" viewBox="0 0 330 80" width="100%" role="img" aria-label="${r.n}"></svg></div>
+  <svg id="g_${r.k}" viewBox="0 0 240 160" width="100%" role="img" aria-label="Graph for ${r.n}"></svg></div>`).join('');
+
+let M = 1, S = null, trails = { sp: [], dp: [], po: [] }, raf = null;
+const zig = (x1, x2, y, n, a) => { let d = `M${x1} ${y}`; const h = (x2 - x1) / n; for (let i = 0; i < n; i++) d += `L${(x1 + h * (i + .5)).toFixed(1)} ${y + (i % 2 ? -a : a)}`; return d + `L${x2} ${y}`; };
+const wall = () => { let h = `<line x1="14" y1="12" x2="14" y2="68" stroke="${INK}" stroke-width="2.2"/>`; for (let y = 16; y <= 68; y += 8) h += `<line x1="14" y1="${y}" x2="7" y2="${y - 6}" stroke="${INK}" stroke-width="1"/>`; return h; };
+const cyl = (x1, x2, y, px, hh) => `<rect x="${x1}" y="${y - hh}" width="${x2 - x1}" height="${2 * hh}" fill="#ef9f27" opacity=".25"/><path d="M${x2} ${y - hh}H${x1}V${y + hh}H${x2}" fill="none" stroke="${INK}" stroke-width="1.8"/><line x1="${px}" y1="${y - hh + 3}" x2="${px}" y2="${y + hh - 3}" stroke="${INK}" stroke-width="3.2"/>`;
+function tail(hx, s) { const L = Math.min(80, 6 + (M === 1 ? 40 : 18) * s);
+  let h = `<rect x="${hx}" y="30" width="10" height="20" rx="2" fill="#eceef2" stroke="${INK}" stroke-width="1.4"/>`;
+  if (s > 0.01) h += `<line x1="${hx + 10}" y1="40" x2="${hx + 10 + L}" y2="40" stroke="#d9481f" stroke-width="3"/><path d="M${hx + 10 + L} 33L${hx + 19 + L} 40L${hx + 10 + L} 47Z" fill="#d9481f"/>`;
+  return h; }
+function drawEl(k, eps, sig, ev) { let h = wall(), hx;
+  if (k === 'sp') { hx = 110 + 90 * eps; h += `<path d="${zig(14, hx, 40, 12, 9)}" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`; }
+  else if (k === 'dp') { const px = 40 + 90 * eps; hx = px + 55; h += `<line x1="14" y1="40" x2="24" y2="40" stroke="${INK}" stroke-width="2"/>` + cyl(24, 180, 40, px, 13) + `<line x1="${px}" y1="40" x2="${hx}" y2="40" stroke="${INK}" stroke-width="2"/>`; }
+  else { const xa = 55 + 60 * (sig / K1), xb = xa + 90 + 50 * ev, pp = xb - 60; hx = xb + 12;
+    h += `<path d="${zig(14, xa, 40, 8, 8)}" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+    h += `<line x1="${xa}" y1="18" x2="${xa}" y2="62" stroke="${INK}" stroke-width="2.2"/><line x1="${xb}" y1="18" x2="${xb}" y2="62" stroke="${INK}" stroke-width="2.2"/>`;
+    h += `<path d="${zig(xa, xb, 24, 8, 5)}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    h += `<line x1="${xa}" y1="54" x2="${xa + 5}" y2="54" stroke="${INK}" stroke-width="1.8"/>` + cyl(xa + 5, xa + 85, 54, pp, 9) + `<line x1="${pp}" y1="54" x2="${xb}" y2="54" stroke="${INK}" stroke-width="1.8"/>`;
+    h += `<line x1="${xb}" y1="40" x2="${hx}" y2="40" stroke="${INK}" stroke-width="2"/>`; }
+  h += tail(hx, sig) + `<text x="326" y="12" text-anchor="end" font-size="13" font-weight="600" fill="${TXT}">ε = ${eps.toFixed(2)}    σ = ${sig.toFixed(2)}</text>`;
+  return h; }
+const YMAX2 = { sp: 1.25, dp: 5.2, po: 2.2 };
+function graph(k, dot) { const L = 40, R = 232, T = 12, B = 126; let X, Y, xl, yl;
+  if (M === 1) { X = t => L + t / 10 * (R - L); Y = v => B - v / 1.5 * (B - T); xl = 'time'; yl = 'strain ε'; }
+  else { X = e => L + e * (R - L); Y = v => B - v / YMAX2[k] * (B - T); xl = 'strain ε'; yl = 'stress σ'; }
+  let h = `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="${AX}" stroke-width="1.4"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="${AX}" stroke-width="1.4"/>`;
+  h += `<text x="${R}" y="${B + 22}" text-anchor="end" font-size="14" font-weight="600" fill="${TXT}">${xl}</text><text x="${L + 6}" y="${T + 12}" font-size="14" font-weight="600" fill="${TXT}">${yl}</text>`;
+  if (M === 1) h += `<rect x="${X(1)}" y="${T}" width="${X(6) - X(1)}" height="${B - T}" fill="#000" opacity=".05"/><text x="${(X(1) + X(6)) / 2}" y="${B + 22}" text-anchor="middle" font-size="13" fill="${TXT}">weight on</text>`;
+  trails[k].forEach(tr => { if (tr.p.length < 2) return; h += `<path d="M${tr.p.map(q => X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="${tr.c}" stroke-width="3" stroke-dasharray="${tr.dash}" stroke-linejoin="round"/>`; });
+  if (dot) h += `<circle cx="${X(dot[0])}" cy="${Y(dot[1])}" r="5" fill="#d9481f"/>`;
+  return h; }
+const fresh = () => ({ t: 0, eps: { sp: 0, dp: 0, po: 0 }, sig: { sp: 0, dp: 0, po: 0 }, ev: 0 });
+function stepM1(s, dt) { const sig = (s.t >= 1 && s.t < 6) ? 1 : 0; s.t += dt;
+  s.sig = { sp: sig, dp: sig, po: sig }; s.eps.sp = sig / E; s.eps.dp += sig / ETA * dt; s.ev += (sig - K2 * s.ev) / EV * dt; s.eps.po = sig / K1 + s.ev; }
+function stepM2(s, dt) { const old = Math.min(1, s.R * s.t); s.t += dt; const e = Math.min(1, s.R * s.t), rate = (e - old) / dt;
+  s.eps = { sp: e, dp: e, po: e }; s.sig.sp = E * e; s.sig.dp = ETA * rate; const sg = K1 * (e - s.ev); s.ev += (sg - K2 * s.ev) / EV * dt; s.sig.po = K1 * (e - s.ev); }
+function render() { ROWS.forEach(r => { const k = r.k, eps = S ? S.eps[k] : 0, sig = S ? S.sig[k] : 0;
+  document.getElementById('e_' + k).innerHTML = drawEl(k, eps, sig, S ? S.ev : 0);
+  document.getElementById('g_' + k).innerHTML = graph(k, S ? (M === 1 ? [Math.min(S.t, 10), eps] : [eps, sig]) : null); }); }
+const ph = t => document.getElementById('ph').textContent = t;
+function run(R) { if (raf) return; S = fresh(); const fast = R === R_FAST; if (M === 2) S.R = R;
+  if (M === 1) trails = { sp: [], dp: [], po: [] };
+  const cur = {}; ROWS.forEach(r => { const tr = { c: M === 1 || fast ? '#1d4ed8' : '#e8590c', dash: M === 1 || fast ? 'none' : '6 4', p: [] }; trails[r.k].push(tr); cur[r.k] = tr; });
+  let last = performance.now(); const speed = M === 1 ? 10 / 6 : 1;
+  ph(M === 1 ? 'Weight hung at t = 1, removed at t = 6…' : fast ? 'Pulling fast…' : 'Pulling slowly…');
+  const loop = n => { let dt = Math.min(.05, (n - last) / 1000) * speed; last = n;
+    while (dt > 0) { const h = Math.min(.004, dt); M === 1 ? stepM1(S, h) : stepM2(S, h); dt -= h; }
+    ROWS.forEach(r => cur[r.k].p.push(M === 1 ? [S.t, S.eps[r.k]] : [S.eps[r.k], S.sig[r.k]]));
+    if (M === 2 && S.eps.sp >= 1) ph('Reached ε = 1, now holding still…');
+    render();
+    const done = M === 1 ? S.t >= 10 : (S.eps.sp >= 1 && S.t >= 1 / S.R + HOLD);
+    if (done) { raf = null; ph(M === 1 ? 'Done. Who stretches at once, who flows, who springs back?' : 'Done. Try the other speed to compare.'); return; }
+    raf = requestAnimationFrame(loop); };
+  raf = requestAnimationFrame(loop); }
+const swatch = (c, dash) => `<svg width="22" height="10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="${c}" stroke-width="3" stroke-dasharray="${dash}"/></svg>`;
+function setMode(m) { if (raf) { cancelAnimationFrame(raf); raf = null; } M = m; S = null; trails = { sp: [], dp: [], po: [] };
+  document.getElementById('m1').classList.toggle('on', m === 1); document.getElementById('m2').classList.toggle('on', m === 2);
+  const a = document.getElementById('acts'), lg = document.getElementById('lg');
+  if (m === 1) { a.innerHTML = '<button id="go1">Hang the weight</button>'; document.getElementById('go1').onclick = () => run(0);
+    lg.innerHTML = '<span>Graph: strain against time, same load σ = 1 on all three.</span>'; ph('Press "Hang the weight".'); }
+  else { a.innerHTML = '<button id="gs">Pull slowly</button><button id="gf">Pull fast</button><button id="gc">Clear graphs</button>';
+    document.getElementById('gs').onclick = () => run(R_SLOW); document.getElementById('gf').onclick = () => run(R_FAST);
+    document.getElementById('gc').onclick = () => { if (raf) return; trails = { sp: [], dp: [], po: [] }; S = null; render(); };
+    lg.innerHTML = `<span>${swatch('#e8590c', '6 4')}slow pull</span><span>${swatch('#1d4ed8', 'none')}fast pull</span><span>Graph: stress against strain. Pull to ε = 1, then hold still.</span>`;
+    ph('Press "Pull slowly", then "Pull fast".'); }
+  render(); }
+document.getElementById('m1').onclick = () => setMode(1);
+document.getElementById('m2').onclick = () => setMode(2);
+setMode(1);
+}
+</script>
+</body>
+</html>
