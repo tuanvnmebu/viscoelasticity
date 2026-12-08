@@ -27,7 +27,7 @@ The simulation runs two experiments on a spring, a dashpot and a simple polymer 
 1. **Hang a weight, then remove it.** The same stress acts on all three from $t = 1$ to $t = 6$. Watch the strain against time.
 2. **Pull steadily, slow or fast.** The strain grows at a constant rate up to $\varepsilon = 1$, then the hand holds still. Watch the stress against strain.
 
-{{< sim file="elastic-viscous-lab" height="820" caption="Spring, dashpot and polymer in two experiments: hanging a weight, and pulling at a constant rate. The graphs are traced as the motion happens." >}}
+{{< sim file="elastic-viscous-lab" height="950" caption="Spring, dashpot and polymer in two experiments: hanging a weight, and pulling at a constant rate. The graphs are traced as the motion happens." >}}
 
 ## Summary
 
